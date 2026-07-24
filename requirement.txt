@@ -1,0 +1,157 @@
+PROJECT REQUIREMENTS
+
+1. Purpose
+This project is an AI-powered fleet analytics assistant with a React frontend and an Express + TypeScript backend. It supports authenticated users, role-based access, chat-driven analytics, conversation history, and safe read-only querying against ClickHouse.
+
+2. Core functional requirements
+- User registration and login with JWT-based authentication
+- Role-based and tenant-based access control
+- Multi-turn chat interface for analytics questions
+- Conversation history persistence in MySQL
+- AI planning and answer generation using Azure OpenAI
+- Read-only analytics execution against ClickHouse
+- SQL validation and safety checks before execution
+- Health, auth, admin, and chat API routes
+- Explainable responses with query/result context
+
+3. Software requirements
+- Node.js 20 or later
+- npm 10 or later
+- MySQL 8.0 or later
+- ClickHouse 24 or later
+- Git
+- Azure OpenAI access with a deployed model such as GPT-4o
+
+4. Backend dependencies
+Install inside backend/:
+- express
+- dotenv
+- zod
+- mysql2
+- jsonwebtoken
+- bcryptjs
+- cors
+- helmet
+- openai
+- pino
+- pino-http
+
+Development dependencies:
+- typescript
+- tsx
+- jest
+- ts-jest
+- supertest
+- @types/node
+- @types/express
+- @types/jsonwebtoken
+- @types/cors
+- @types/jest
+- @types/supertest
+
+5. Frontend dependencies
+Install inside frontend/:
+- react
+- react-dom
+
+Development dependencies:
+- vite
+- typescript
+- @vitejs/plugin-react
+- @types/react
+- @types/react-dom
+
+6. Required backend environment variables
+Required:
+- IDENTITY_DB_HOST
+- IDENTITY_DB_USER
+- JWT_SECRET
+
+Required for full AI features:
+- OPENAI_API_KEY
+- OPENAI_ENDPOINT
+- OPENAI_MODEL
+
+Required for ClickHouse mode:
+- ANALYTICS_MODE=clickhouse
+- CLICKHOUSE_URL or CLICKHOUSE_HOST and CLICKHOUSE_PORT
+- CLICKHOUSE_USERNAME or CLICKHOUSE_USER
+- CLICKHOUSE_PASSWORD or CLICKHOUSE_PASS
+- CLICKHOUSE_DATABASE
+
+Common optional variables with defaults:
+- NODE_ENV
+- PORT
+- LOG_LEVEL
+- FRONTEND_ORIGIN
+- IDENTITY_DB_PORT
+- IDENTITY_DB_PASSWORD
+- IDENTITY_DB_NAME
+- JWT_EXPIRES_IN
+- OPENAI_API_VERSION
+- CLICKHOUSE_GOLD_DATABASE
+- CLICKHOUSE_ALLOWED_TABLES
+- CLICKHOUSE_SERVICE_ALLOWED_TABLES
+- CLICKHOUSE_DEFAULT_ROW_LIMIT
+- CLICKHOUSE_MAX_ROW_LIMIT
+- CLICKHOUSE_QUERY_TIMEOUT_MS
+- CLICKHOUSE_SCHEMA_CACHE_TTL_MS
+- CLICKHOUSE_TRANSITIONS_TABLE
+
+7. Database requirements
+MySQL is required for:
+- users
+- roles
+- sessions
+- tenants
+- user scopes
+- conversation history
+- audit logging
+
+Run the SQL scripts in backend/sql in sequence:
+- 001_identity_db.sql
+- 002_chat_query_contexts.sql
+- 003_user_data_scopes.sql
+- 004_conversation_history.sql
+- 005_investigation_state.sql
+- 007_cleanup_jobs.sql
+- 008_self_service_auth.sql
+- 010_remove_otp_artifacts.sql
+- 011_drop_legacy_auth_artifacts.sql
+
+ClickHouse is required for:
+- fleet analytics tables
+- read-only query execution
+- schema discovery for planner and validation
+
+8. Local setup commands
+Backend:
+- cd backend
+- npm install
+- npm run dev
+
+Frontend:
+- cd frontend
+- npm install
+- npm run dev
+
+Build and test:
+- backend: npm run build
+- backend: npm test
+- frontend: npm run build
+
+9. Runtime expectations
+- Backend default port: 4000
+- Frontend default dev port: 5173
+- Frontend must be allowed by FRONTEND_ORIGIN
+- Backend must connect successfully to MySQL before auth/chat features work
+- Backend must connect successfully to ClickHouse before analytics queries work
+- Azure OpenAI must be configured for full planner/composer behavior
+
+10. Recommended production requirements
+- Strong JWT secret of at least 16 characters
+- Restricted allowed ClickHouse tables
+- Read-only analytics credentials
+- CORS locked to known frontend origins
+- Structured logging enabled
+- Database backups for MySQL control-plane data

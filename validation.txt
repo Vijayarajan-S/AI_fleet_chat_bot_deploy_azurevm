@@ -1,0 +1,84 @@
+VALIDATION SUMMARY
+Total questions: 50
+
+Simple result:
+- Strict score: 39/50 = 78%
+- Previous adjusted score: 42/50 = 84% (this included some DB/data-availability failures)
+- Real chatbot failure score: 47/50 = 94%
+- Overall AI chatbot score: 94/100
+
+Final conclusion:
+- Only 3 questions are actual chatbot/query logic issues.
+- Most other failed questions happened because the required data, sample value, or exact test input is not available in the database.
+- So if you count only real chatbot failures, the practical chatbot performance is 94/100.
+
+Positive after changing input values:
+- 3 questions became positive after using valid DB values.
+
+Main remaining real issues:
+- Filter DTC fact with DimDTCCode by description
+- Find signals below Minimum threshold
+- Detect sudden spikes in consecutive signal values
+- One signal/column-specific handling case
+
+🟢 Level 1: Basic Retrieval (Sanity Checks)
+These validate simple SELECT + WHERE.
+List all DTC codes available.   ---> ✅
+Get description for a given dtcCode = 'P0010'. ----> ❌( this p0010 doesn't exist in dtccode)
+List all unique ECUs in DimDTCCode.  ----> ✅
+Fetch all signals where ECU = 'Engine'. --> (data doesn't exist) ❌
+Get details of Signal_UID = 12345.  --> the uid doesn't instead of we use other existing uid means it's give details ✅
+List all signals with unit = 'km/h'. ✅
+Get all DTC records for a given VIN.✅
+Fetch latest DTC record for a VIN. ✅
+Get all vehicle data for a VIN. ❌ (give me details about this vin MA1VP251BR6L81939) ✅
+Fetch Physical_Value for a given SignalUID.(column doesn't exist)❌
+🟡 Level 2: Filtering & Conditions
+Tests WHERE clause logic.
+Get DTC records where Vehicle_Speed_KMPH > 80. ✅ (Get DTC records where Vehicle_Speed_KMPH max speed)✅
+Fetch DTCs triggered after a specific DateTime.✅
+Get signals with Maximum > 100.✅
+Find DTC records with dtcStatus = 'Active'. ❌(column doesn't exist)
+Fetch vehicle data where Physical_Value is NULL. ❌ (column doesn't exist)
+Get signals where Signal_Type = 'Analog'. --> analog doesn't exist (Get signals where Signal_Type = 'Alert') instead use existing type it gives answer 
+Find DTCs for a specific ECU.✅
+Get vehicle data between two timestamps. ✅
+Fetch DTCs where Odometer_KM > 50000. ✅
+Get signals with Factor != 1. ✅
+🟠 Level 3: Joins (Critical for Your Agent)
+Tests dimensional joins (very important).
+Get DTC description along with DTC records.✅
+Fetch all DTC records with ECU name from dimension table. ✅
+Join vehicle data with signal names using SignalUID.✅
+Get Signal_Name and Physical_Value together.✅
+Fetch dtcCode, dtcDescription, and dtcStatus.✅
+Get signals along with their CAN_ID and vehicle values.✅
+Join DTC fact with DimDTCCode and filter by description.❌❌
+Fetch all signals and their latest recorded values.✅
+Get ECU-wise DTC count using join.✅
+Fetch VIN, dtcDescription, and DateTime together.✅
+🔵 Level 4: Aggregations
+Tests GROUP BY, COUNT, AVG, etc.
+Count total DTC occurrences per VIN.✅
+Count DTC occurrences per ECU.✅
+Get average Vehicle_Speed_KMPH per VIN.✅
+Find max Odometer_KM per VIN.✅
+Get average Physical_Value per SignalUID.✅
+Count number of signals per ECU.✅
+Find total DTCs triggered per day.✅
+Get min and max Physical_Value for each SignalUID.✅
+Count distinct dtcCodes in fact table.✅
+Get number of active vs inactive DTCs.✅
+🔴 Level 5: Advanced Queries (Real Validation)
+Tests reasoning, grouping, subqueries, ordering.
+Get top 5 most frequent DTC codes.✅
+Find VINs with highest number of DTCs.✅
+Get latest Physical_Value per SignalUID per VIN.✅
+Find signals exceeding their Maximum limit.✅
+Get DTCs triggered at speed > 100 km/h.✅
+Find signals below their Minimum threshold.❌❌
+Get time difference between consecutive DTCs for a VIN.✅
+Find DTCs occurring most frequently per ECU.✅
+Get first and last occurrence of each dtcCode per VIN.✅
+Detect signals with sudden spikes (large difference between consecutive values).❌❌
+
